@@ -235,6 +235,9 @@ details.dayg>summary{list-style:none;display:flex;align-items:center;gap:10px;pa
 .leg-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
 .leg-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:16px}
 .leg-main .code{flex:none;min-width:28px;text-align:center;border-radius:6px;padding:1px 6px;background:var(--pick);color:var(--on);font-size:14px}
+.goalf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.goalf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:700}
+.goalf input{width:100%;border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:10px 6px;font-size:18px;font-weight:800;min-width:0;text-align:center;color:var(--ink)}
 details.prop>summary .sub{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
 </style>
 
@@ -317,7 +320,7 @@ function mergeTeam(t,at=Date.now()){ const kb=teamsDB[tslug(t.name)]; if(!kb) re
   return {...t, coach:t.coach||coachAt(kb.coach,at), news:(t.news||kn.length)?[...(t.news||[]),...kn]:undefined, rumours:kr.length?kr:undefined,
     morale:t.morale??kb.morale, transfers:t.transfers??kb.transfers, transfersNote:t.transfersNote??kb.transfersNote};
 }
-function rebuild(){ matches=rawMatches.map(m=>{ const at=Math.min(Date.now(),tms(m.kickoff)); return {...m,home:mergeTeam(m.home,at),away:mergeTeam(m.away,at)}; }); calCache=null; }
+function rebuild(){ matches=rawMatches.map(m=>{ const at=Math.min(Date.now(),tms(m.kickoff)); return {...m,home:mergeTeam(m.home,at),away:mergeTeam(m.away,at)}; }); calCache=null; legCache.clear(); }
 const COACH={zawieszony:[0.97,1.01,"zawieszony, nie poprowadzi drużyny z ławki"],chory:[0.97,1.01,"chory, nie poprowadzi drużyny"],
   nieobecny:[0.97,1.01,"nieobecny na meczu"],zwolniony:[0.97,1.01,"właśnie zwolniony, drużynę prowadzi tymczasowy sztab"],
   tymczasowy:[0.98,1.01,"drużynę prowadzi trener tymczasowy"],"pod presją":[0.98,1,"pod presją, możliwa dymisja"],nowy:[1.02,1,"nowy trener, efekt nowej miotły"]};
@@ -910,26 +913,103 @@ function calibHtml(){
     <div class="note">Proponowane kupony poprawiają procenty o tę różnicę, ale ostrożnie: przy ${n} rozliczonych meczach liczę, jakby było jeszcze ${CAL_K} meczów zgodnych z modelem. Z każdym meczem prawdziwe wyniki ważą więcej.</div></section>`;
 }
 const drew=l=>{ const m=l.matchId&&matches.find(x=>x.id===l.matchId), h=l.hg??m?.result?.h, a=l.ag??m?.result?.a; return h!=null&&h===a; };
-function couponRules(){ // what the saved coupons teach; every rule is shown to the user with its numbers
-  const R={minP:0.65,maxLegs:3,why:[]};
-  const legs=coupons.flatMap(c=>c.legs.map(l=>({l,r:legResult(l)}))).filter(x=>x.r!=null&&x.l.p!=null&&!x.l.live);
-  const hit=a=>a.filter(x=>x.r).length;
-  const weak=legs.filter(x=>x.l.p<0.65), strong=legs.filter(x=>x.l.p>=0.65);
-  if(weak.length>=2&&hit(weak)/weak.length<0.65){ R.minP=0.7;
-    R.why.push(`Twoje zdarzenia z szansą poniżej 65% weszły ${hit(weak)} z ${weak.length} (${pct(hit(weak)/weak.length)}), a od 65%: ${hit(strong)} z ${strong.length}. Dlatego propozycje biorą tylko zdarzenia od 70%.`); }
-  const big=coupons.filter(c=>c.legs.length>=4).map(couponCalc).filter(k=>k.status!=="w grze");
-  if(big.length) R.why.push(`Kupony z 4 i więcej zdarzeniami: wygrane ${big.filter(k=>k.status==="wygrany").length} z ${big.length}. Dlatego propozycja ma najwyżej ${R.maxLegs} zdarzenia.`);
-  const dl=legs.filter(x=>!x.r&&(x.l.code==="1"||x.l.code==="2")&&drew(x.l));
-  if(dl.length){ R.minP=Math.max(R.minP,0.7); R.why.push(`${dl.length} ${plural(dl.length,"zdarzenie przegrało","zdarzenia przegrały","zdarzeń przegrało")} przez remis (${dl.map(x=>esc(x.l.home)+" – "+esc(x.l.away)).join(", ")}). Dlatego propozycja bierze tylko mecze z wyraźnym faworytem: wynik z szansą od 70%.`); }
-  if(coupons.some(c=>c.legs.some(l=>l.live))) R.why.push(`Część Twoich zdarzeń była grana w trakcie meczu. Te nie wchodzą do nauki, bo kurs live uwzględniał już wynik.`);
-  return R;
+/* ================= COUPON BUILDER: for a wanted total odds, the legs that keep the chance highest =================
+   Every result (1, X, 2) of a match costs "chance" and buys "odds". r = -ln(chance) / ln(odds) is the price of one
+   unit of odds: r = 1 for a fair price, r > 1 when the bookmaker's margin eats it, r < 1 when the app sees a higher
+   chance than the odds imply. Taking the cheapest results first gives, for a wanted total odds, the highest chance
+   the app can find. Backtest on 280 settled matches (Nov 2026): picked favourites lost money at odds ~1.5, 8 legs
+   of ~50% won 0 of 8, this rule was positive at every target (small sample, partly luck). */
+const legCache=new Map(); // predict() is not cheap and the coupon search asks for the same match many times
+function legOptions(m){ if(legCache.has(m.id)) return legCache.get(m.id); const p=predict(m), bc=m.odds?.betclic; if(!bc||!bc.h||!bc.d||!bc.a) return [];
+  const out=[["1","h",bc.h],["X","d",bc.d],["2","a",bc.a]].map(([code,side,odds])=>{
+    // careful chance: never more than 20% above what the market's odds say, so a coupon does not rest on a model mistake
+    const raw=calP(p.fin[side]), qm=p.market?p.market[side]:1/(odds*1.06), q=Math.min(raw,qm*1.2), t=side==="h"?m.home:side==="a"?m.away:null;
+    return {m,p,code,side,odds,q,qm,ev:q*odds*taxF()-1,text:t?`${t.name} wygra`:"Remis",why:[]}; })
+    .filter(o=>o.odds>=1.1&&o.q>=0.25); legCache.set(m.id,out); return out; }
+function legWhy(l){ const w=[], fair=1/l.odds;
+  if(l.q>fair*1.02) w.push(`kurs ${dec(l.odds,2)} zakłada ok. ${pct(fair)}, aplikacja daje ${pct(l.q)}`);
+  if(l.side!=="d") w.push(...teamPoints(l.m,l.p,l.side).pros.slice(0,1).map(x=>x.x));
+  return w; }
+function buildCoupon(ms,target,maxLegs=10){ // highest-chance set of results (max one per match) whose total odds reach the target
+  const groups=ms.map(legOptions).filter(g=>g.length), STEP=0.025, need=Math.ceil(Math.log(target*0.97)/STEP);
+  const solve=cap=>{ const top=Math.ceil(Math.log(target*cap)/STEP); let dp=new Map([[0,{v:0,k:0,leg:null,prev:null}]]);
+    for(const g of groups){ const nx=new Map(dp);
+      for(const [key,st] of dp){ if(st.k>=maxLegs) continue; const b=key%10000;
+        for(const o of g){ const nb=b+Math.round(Math.log(o.odds)/STEP); if(nb>top) continue;
+          const nk=(st.k+1)*10000+nb, v=st.v+Math.log(o.q), cur=nx.get(nk); if(!cur||v>cur.v) nx.set(nk,{v,k:st.k+1,leg:o,prev:st}); } }
+      dp=nx; }
+    let best=null; for(const [key,st] of dp){ if(key%10000>=need&&st.k&&(!best||st.v>best.v+1e-9||(Math.abs(st.v-best.v)<1e-9&&st.k<best.k))) best=st; }
+    return best; };
+  const best=solve(1.6)||solve(3); if(!best) return null;
+  const legs=[]; for(let st=best;st&&st.leg;st=st.prev) legs.unshift(st.leg);
+  legs.sort((a,b)=>tms(a.m.kickoff)-tms(b.m.kickoff)); legs.forEach(l=>l.why=legWhy(l));
+  const O=legs.reduce((a,l)=>a*l.odds,1), P=legs.reduce((a,l)=>a*l.q,1), Pm=legs.reduce((a,l)=>a*l.qm,1);
+  // Pm = the market's chance: small model edges multiply over many legs and partly are model mistakes, so money
+  // figures (average return, goal plan) use the market, the app's own chance is shown next to it
+  return {legs,O,P,Pm,ev:P*O*taxF()-1,evm:Pm*O*taxF()-1,target};
 }
-function legFor(m,R){ // the most likely result of one match (1, X or 2) with its Betclic odds
-  const p=predict(m), bc=m.odds?.betclic; if(!bc||!bc.h||!bc.d||!bc.a) return null;
-  const o=[{code:"1",q:calP(p.fin.h),odds:bc.h,side:"h"},{code:"X",q:calP(p.fin.d),odds:bc.d,side:"d"},{code:"2",q:calP(p.fin.a),odds:bc.a,side:"a"}].sort((a,b)=>b.q-a.q)[0];
-  if(o.q<R.minP||o.odds<1.08) return null;
-  const t=o.side==="h"?m.home:o.side==="a"?m.away:null, why=t?teamPoints(m,p,o.side).pros.slice(0,2).map(x=>x.x):[];
-  return {m,p,...o,ev:o.q*o.odds*taxF()-1,text:t?`${t.name} wygra`:"Remis",why};
+/* ================= USER: what the saved coupons say about how this person plays, and the goal they set ================= */
+const median=a=>{ const s=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y); return s.length?s[Math.floor((s.length-1)/2)]:null; };
+function userProfile(){ const ks=coupons.map(couponCalc), withP=ks.filter(k=>k.P!=null);
+  return {n:coupons.length, stake:median(coupons.map(c=>c.stake))||2, legs:median(coupons.map(c=>c.legs.length)), odds:median(coupons.map(c=>c.total)),
+    expWins:withP.reduce((a,k)=>a+k.P,0), allLost:withP.reduce((a,k)=>a*(1-k.P),1), nP:withP.length,
+    won:ks.filter(k=>k.status==="wygrany").length, settled:ks.filter(k=>k.status!=="w grze").length}; }
+let goal=store.get("goal",null);
+async function loadGoal(){ if(!user||!sb) return; try{ const {data}=await sb.from("user_goals").select("data").maybeSingle(); if(data?.data){ goal=data.data; store.set("goal",goal); } }catch(e){} }
+async function saveGoal(g){ goal=g; store.set("goal",g);
+  if(user&&sb){ try{ g?await sb.from("user_goals").upsert({user_id:user.id,data:g,updated_at:new Date().toISOString()}):await sb.from("user_goals").delete().eq("user_id",user.id); }catch(e){} } }
+function goalProgress(g){ const cs=coupons.filter(c=>(c.added||c.date||"")>=g.start), ks=cs.map(couponCalc);
+  const staked=cs.reduce((a,c)=>a+(c.stake||g.stake),0), back=cs.reduce((a,c,i)=>a+(ks[i].status==="wygrany"?(c.won||(c.stake||g.stake)*(c.total||0)*taxF()):0),0);
+  return {cs,ks,used:cs.length,left:Math.max(0,g.coupons-cs.length),staked,back,profit:back-staked,open:ks.filter(k=>k.status==="w grze").length}; }
+function binomTail(n,p,k){ if(k<=0) return 1; if(k>n) return 0; let s=0, c=1; for(let i=0;i<=n;i++){ if(i>0) c=c*(n-i+1)/i; if(i>=k) s+=c*p**i*(1-p)**(n-i); } return s; }
+const LADDER=[2,3,5,8,12,20,35,60,100,200,400];
+function poolSoon(hours=72){ const t0=Date.now()+15*60e3, t1=t0+hours*3600e3; return upcoming().filter(m=>{ const t=tms(m.kickoff); return t>t0&&t<t1; }); }
+function goalPlan(g){ // for every coupon odds on the ladder: chance per coupon (built from the real upcoming matches), chance of the goal, expected result
+  const pr=goalProgress(g), N=pr.left, need=g.profit-pr.profit, S=g.stake, pool=poolSoon();
+  const rows=LADDER.map(O=>{ const c=buildCoupon(pool,O,12); const P=c?c.Pm:(1/O)*0.94**Math.ceil(Math.log(O)/Math.log(1.8)); // market chance; no real coupon: fair chance minus ~6% margin per leg
+    const k=Math.max(1,Math.ceil((need+N*S)/(S*O*taxF()))), pg=need<=0?1:binomTail(N,P,k);
+    let k30=0; for(let i=N;i>=1;i--){ if(binomTail(N,P,i)>=0.3){ k30=i; break; } }
+    return {O,P,c,k,pg,ev:N*S*(P*O*taxF()-1),real30:k30?k30*S*O*taxF()-N*S:-N*S,est:!c}; });
+  const best=rows.reduce((a,b)=>b.pg>a.pg?b:a,rows[0]), realistic=rows.reduce((a,b)=>b.real30>a.real30?b:a,rows[0]);
+  const chance=G=>Math.max(...rows.map(r=>binomTail(N,r.P,Math.max(1,Math.ceil((G+N*S)/(S*r.O*taxF())))))); // best chance of +G zł with the same coupons
+  const budget=N*S, alt=[...new Set([Math.round(budget),Math.round(budget*2.5),Math.round(budget*5)])].filter(G=>G>0&&G<need*0.8).map(G=>({G,p:chance(G)}));
+  return {pr,N,need,S,rows,best,realistic,alt}; }
+function goalTips(g,pl){ const tips=[], pf=userProfile(), last=pl.pr.cs[0], lk=last&&couponCalc(last);
+  if(last&&last.total&&lk.P!=null){ const r=pl.rows.reduce((a,b)=>Math.abs(Math.log(b.O/last.total))<Math.abs(Math.log(a.O/last.total))?b:a,pl.rows[0]);
+    tips.push(`Ostatni kupon: kurs ${dec(last.total,2)}, ${last.legs.length} ${plural(last.legs.length,"zdarzenie","zdarzenia","zdarzeń")}, szansa według aplikacji ${pct(lk.P)}. Kupon z tym samym kursem złożony przez aplikację miałby ok. ${pct(r.P)}${r.P>lk.P*1.3?`, czyli ${dec(r.P/Math.max(lk.P,1e-4),1)}× więcej`:""}.`); }
+  if(pf.legs&&pf.legs>=6) tips.push(`Grasz zwykle ${pf.legs} zdarzeń na kupon. Przy szansie ok. 60% na zdarzenie to ${pct(0.6**pf.legs)} na cały kupon. Ten sam kurs da się zwykle zbudować z mniejszej liczby lepiej wycenionych zdarzeń: propozycja „Pod Twój cel” robi to automatycznie.`);
+  const weak=pl.pr.cs.flatMap(c=>c.legs).filter(l=>l.p!=null&&l.p<0.5).length;
+  if(weak) tips.push(`W kuponach od startu celu ${weak} ${plural(weak,"zdarzenie miało","zdarzenia miały","zdarzeń miało")} poniżej 50% szans. Takie zdarzenie warto brać tylko wtedy, gdy aplikacja oznacza je jako „Okazja”.`);
+  if(pl.pr.used&&pl.pr.profit<0&&pl.pr.staked>=g.coupons*g.stake*0.5) tips.push(`Wydałeś ${dec(pl.pr.staked,2)} z ${dec(g.coupons*g.stake,2)} zł budżetu celu. Nie podnoś stawek, żeby odrobić stratę: plan zakłada stałą stawkę ${dec(g.stake,2)} zł.`);
+  return tips; }
+function goalHtml(){ const pf=userProfile();
+  if(!goal) return `<section class="panel"><h3>Mój cel</h3>
+    <p class="prose">Ustaw, ile chcesz zarobić, w ilu kuponach i za ile grasz. Aplikacja policzy, jaki kurs kuponu daje największą szansę na cel, jak bardzo jest to realne, i będzie to sprawdzać po każdym dodanym kuponie.</p>
+    ${pf.n?`<p class="note">Z Twoich ${pf.n} ${plural(pf.n,"kuponu","kuponów","kuponów")}: zwykle ${dec(pf.stake,2)} zł, ${pf.legs} zdarzeń, kurs ok. ${dec(pf.odds||0,1)}.</p>`:""}
+    <div class="goalf"><label>Zysk (zł)<input id="g-profit" inputmode="decimal" value="500"></label><label>Kuponów<input id="g-n" inputmode="numeric" value="10"></label><label>Stawka (zł)<input id="g-stake" inputmode="decimal" value="${dec(pf.stake,2)}"></label></div>
+    <button class="btn2" id="g-save" style="background:var(--pick);color:var(--on)">Ustaw cel</button></section>`;
+  const g=goal, pl=goalPlan(g), pr=pl.pr, B=pl.best, R=pl.realistic;
+  const row=r=>`<tr${r===B?' style="font-weight:800"':""}><td>${dec(r.O,0)}</td><td>${r.P<0.01?dec(r.P*100,2)+"%":pct(r.P)}${r.est?"*":""}</td><td>${r.pg<0.01?dec(r.pg*100,2)+"%":pct(r.pg)}</td><td>${r.ev>=0?"+":""}${dec(r.ev,0)} zł</td></tr>`;
+  const done=pr.left===0||pl.need<=0;
+  return `<section class="panel"><h3>Mój cel</h3>
+    <p class="prose"><b>+${dec(g.profit,0)} zł w ${g.coupons} ${plural(g.coupons,"kuponie","kuponach","kuponach")} po ${dec(g.stake,2)} zł</b> (budżet ${dec(g.coupons*g.stake,2)} zł, od ${new Date(g.start).toLocaleDateString("pl-PL",{day:"numeric",month:"short"})}).</p>
+    <div class="kv num"><div><b>${pr.used}/${g.coupons}</b><span>kupony zagrane${pr.open?` (${pr.open} w grze)`:""}</span></div>
+      <div><b>${pr.profit>=0?"+":""}${dec(pr.profit,2)} zł</b><span>wynik od startu celu (stawki ${dec(pr.staked,2)} zł)</span></div></div>
+    ${done?`<p class="prose"><b>${pl.need<=0?"Cel osiągnięty.":"Wszystkie kupony celu zagrane."}</b> ${pl.need<=0?"Zatrzymaj się i wypłać: następny cel zacznij od nowa, a nie od wygranej.":"Cel się nie udał. Nie dokładaj kuponów, żeby odrobić stratę: ustaw nowy cel z nowym budżetem albo zrób przerwę."}</p>`:`
+    <p class="prose">Na pozostałe ${pl.N} ${plural(pl.N,"kupon","kupony","kuponów")} potrzebujesz jeszcze <b>+${dec(pl.need,0)} zł</b>. Największą szansę daje kurs kuponu ok. <b>${dec(B.O,0)}</b>: ${B.k} ${plural(B.k,"trafiony kupon wystarczy","trafione kupony wystarczą","trafionych kuponów wystarczy")}, a szansa na cel to <b>${B.pg<0.01?dec(B.pg*100,2)+"%":pct(B.pg)}</b>.
+      ${B.pg<0.1?`To mniej niż 1 na 10.`:""}${pl.alt.length?` Dla porównania, przy tym samym budżecie: ${pl.alt.map(a=>`+${a.G} zł: <b>${a.p<0.01?dec(a.p*100,1)+"%":pct(a.p)}</b>`).join(", ")}.`:""}
+      Średnio taki plan kończy się wynikiem <b>${B.ev>=0?"+":""}${dec(B.ev,0)} zł</b>: bukmacher i 12% podatku biorą swoje, więc cel to szansa, nie obietnica.</p>
+    <details class="whybar"><summary>Szanse dla różnych kursów <span class="chev"></span></summary><div class="scroll" style="padding:0 2px 8px"><table><tr><th>Kurs kuponu</th><th>Szansa kuponu</th><th>Szansa celu</th><th>Średni wynik</th></tr>${pl.rows.map(row).join("")}</table>
+      <div class="note">Szansa kuponu to szansa według kursów rynkowych dla kuponu, który aplikacja składa z meczów na najbliższe 3 dni${pl.rows.some(r=>r.est)?"; * brak tylu meczów z kursami, więc to szacunek":""}. Liczę ostrożnie: bez przewagi modelu, bo przy wielu zdarzeniach drobne różnice się mnożą. „Średni wynik” to, co zostaje średnio po wszystkich kuponach.</div></div></details>
+    <p class="note">Propozycja „Pod Twój cel” na ekranie Typy jest złożona pod kurs ok. ${dec(B.O,0)}.</p>`}
+    ${goalTips(g,pl).map(t=>`<p class="prose">${t}</p>`).join("")}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" id="g-edit">Zmień cel</button><button class="btn2" id="g-end">Zakończ cel</button></div></section>`; }
+function bindGoal(){
+  const sv=$("#g-save"); if(sv) sv.onclick=async()=>{ const p=num($("#g-profit").value), n=Math.round(num($("#g-n").value)), s=num($("#g-stake").value);
+    if(!(p>0&&n>=1&&n<=100&&s>0)){ alert("Podaj zysk, liczbę kuponów (1–100) i stawkę."); return; }
+    await saveGoal({profit:p,coupons:n,stake:s,start:new Date().toISOString()}); renderStats(); };
+  const ed=$("#g-edit"); if(ed) ed.onclick=async()=>{ await saveGoal(null); renderStats(); setTimeout(()=>$("#g-profit")?.focus(),50); };
+  const en=$("#g-end"); if(en) en.onclick=async()=>{ if(confirm("Zakończyć cel? Kupony zostają, znika tylko plan.")){ await saveGoal(null); renderStats(); } };
 }
 function legRow(l,extra=""){ // one match per box, so the legs do not blend together
   return `<div class="leg"><div class="leg-top"><span>${esc(l.m.home.name)} – ${esc(l.m.away.name)}</span><span class="num">${esc(shortDay(l.m.kickoff))} · ${fmtTime(l.m.kickoff)}</span></div>
@@ -937,22 +1017,36 @@ function legRow(l,extra=""){ // one match per box, so the legs do not blend toge
     ${extra}${l.why.length?`<div class="note">${esc(l.why.join(" · "))}</div>`:""}</div>`;
 }
 function proposalsHtml(dm){
-  const R=couponRules(), soon=Date.now()+15*60e3;
-  const legs=dm.map(({m})=>new Date(m.kickoff).getTime()>soon?legFor(m,R):null).filter(Boolean).sort((a,b)=>b.q-a.q);
-  const rules=`<details class="whybar"><summary>Na jakiej podstawie <span class="chev"></span></summary><div style="padding:0 2px 8px">
-    <p class="prose">Biorę zdarzenia z kursem Betclic, których szansa po korekcie na rozliczonych meczach wynosi co najmniej ${pct(R.minP)}. Na kupon wchodzą najmocniejsze, najwyżej ${R.maxLegs}, dopóki łączna szansa nie spada poniżej 40%.</p>
-    ${R.why.length?R.why.map(w=>`<p class="prose">${w}</p>`).join(""):`<p class="prose">Z Twoich kuponów nie ma jeszcze wniosków, więc działają ustawienia startowe. Każdy dodany kupon może zmienić te zasady.</p>`}</div></details>`;
-  const box=(sum,body)=>`<details class="sec prop"><summary><span>Proponowany kupon <span class="sub">${sum}</span></span><span class="chev"></span></summary><div class="in whyin">${body}${rules}</div></details>`;
-  if(!legs.length) return box("brak na ten dzień",`<p class="prose">Na ten dzień nie proponuję kuponu: żaden mecz nie ma wyniku z szansą od ${pct(R.minP)} albo nie ma jeszcze kursów Betclic (pobieram je na 3 dni przed meczem). Lepiej nie grać niż dokładać rzut monetą.</p>`);
-  const ako=[]; let P=1;
-  for(const l of legs){ if(ako.length>=R.maxLegs||(ako.length>=2&&P*l.q<0.4)) break; ako.push(l); P*=l.q; }
-  const O=ako.reduce((a,l)=>a*l.odds,1), ev=P*O*taxF()-1, n10=Math.round(P*10);
-  const val=legs.filter(l=>l.ev>0.02).sort((a,b)=>b.ev-a.ev).slice(0,2);
-  return box(`${ako.length} ${plural(ako.length,"mecz","mecze","meczów")} · szansa ${pct(P)} · kurs ${dec(O,2)}`,`
-    <div class="legs">${ako.map(l=>legRow(l)).join("")}</div>
-    <div class="kv num"><div><b>${pct(P)}</b><span>szansa, że kupon wejdzie (ok. ${n10} na 10)</span></div><div><b>${dec(O,2)}</b><span>kurs łączny Betclic</span></div></div>
-    <p class="prose">${ev>0?`Po 12% podatku kupon ma wartość: oczekiwany zwrot +${Math.round(ev*100)}%.`:`Po 12% podatku oczekiwany zwrot to ${Math.round(ev*100)}%. To najpewniejszy kupon tego dnia, ale na dłuższą metę każdy kupon z kursami bez „Okazji” traci.`}</p>
-    ${val.length?`<h4>Zakłady z wartością (pojedynczo)</h4><div class="legs">${val.map(l=>legRow(l,`<div class="note">zwrot po podatku <b>+${Math.round(l.ev*100)}%</b></div>`)).join("")}</div>`:`<p class="note">Zakładów z wartością na ten dzień brak: po 12% podatku żaden kurs Betclic nie jest wyższy od uczciwego.</p>`}`);
+  const soon=Date.now()+15*60e3, day=dm.map(x=>x.m).filter(m=>tms(m.kickoff)>soon), pf=userProfile();
+  const dayStart=dm.length?new Date(dkey(dm[0].m.kickoff)+"T00:00:00").getTime():Date.now();
+  const wide=upcoming().filter(m=>{ const t=tms(m.kickoff); return t>soon&&t>=dayStart&&t<dayStart+3*864e5; });
+  const gp=goal?goalPlan(goal):null;
+  const want=[gp&&gp.N>0&&gp.need>0?{name:"Pod Twój cel",O:clamp(gp.best.O,2,400),note:`cel +${dec(goal.profit,0)} zł: kurs ok. ${dec(gp.best.O,0)} daje mu największą szansę`}
+              :pf.odds?{name:"Pod Twój styl",O:clamp(pf.odds,2,30),note:`grasz zwykle kupony z kursem ok. ${dec(pf.odds,0)}`}:null,
+    {name:"Spokojny",O:2,note:"mało zdarzeń, najwyższa szansa"},{name:"Śmielszy",O:8,note:"wyższa wygrana, mniejsza szansa"}].filter(Boolean);
+  const seen=new Set(), props=[];
+  for(const w of want){ if([...seen].some(o=>Math.abs(Math.log(o/w.O))<0.35)) continue; seen.add(w.O);
+    let c=buildCoupon(day,w.O), wider=false; if(!c){ c=buildCoupon(wide,w.O); wider=!!c; }
+    if(c) props.push({...w,c,wider}); }
+  const stake=goal?.stake||pf.stake;
+  const method=`<details class="whybar"><summary>Jak wybieram zdarzenia <span class="chev"></span></summary><div style="padding:0 2px 8px">
+    <p class="prose">Dla każdego meczu z kursem Betclic sprawdzam wszystkie 3 wyniki (1, X, 2) i szukam takiego zestawu (najwyżej jeden wynik z meczu), który dochodzi do wybranego kursu przy najwyższej łącznej szansie. Najwięcej dają wyniki, którym aplikacja daje więcej, niż zakłada bukmacher, i mecze z małą marżą.</p>
+    <p class="prose">Szanse są poprawione na rozliczonych meczach (patrz „Czy procenty się sprawdzają” w Skuteczności) i liczone ostrożnie: nie wyżej niż o 20% od tego, co wynika z kursów rynkowych. Zdarzenia z szansą poniżej 25% pomijam.</p></div></details>`;
+  const card=p=>{ const c=p.c, win=stake*c.O*taxF();
+    return `<details class="sec prop"><summary><span>${esc(p.name)} <span class="sub">${c.legs.length} ${plural(c.legs.length,"mecz","mecze","meczów")} · kurs ${dec(c.O,2)} · szansa ${c.P<0.01?dec(c.P*100,1)+"%":pct(c.P)}</span></span><span class="chev"></span></summary><div class="in whyin">
+      <p class="note">${esc(cap(p.note))}${p.wider?". Za mało meczów tego dnia, więc dobrałem mecze z 3 najbliższych dni":""}.</p>
+      <div class="legs">${c.legs.map(l=>legRow(l)).join("")}</div>
+      <div class="kv num"><div><b>${c.P<0.01?dec(c.P*100,1)+"%":pct(c.P)}</b><span>szansa według aplikacji (ok. ${c.P>=0.095?Math.round(c.P*10)+" na 10":c.P>=0.0095?Math.round(c.P*100)+" na 100":Math.max(1,Math.round(c.P*1000))+" na 1000"})</span></div>
+        <div><b>${dec(win,2)} zł</b><span>wygrana za ${dec(stake,2)} zł po podatku</span></div></div>
+      <p class="prose">Bukmacher daje temu kuponowi ok. ${c.Pm<0.01?dec(c.Pm*100,1)+"%":pct(c.Pm)} szans, więc licząc jego szansą kupon zwraca średnio <b>${Math.round((1+c.evm)*100)}% stawki</b>${c.ev>c.evm+0.02?`, a według aplikacji ${Math.round((1+c.ev)*100)}%`:""}. ${c.evm<-0.3?"Im więcej zdarzeń, tym więcej zabiera marża bukmachera.":""}</p>
+      ${method}</div></details>`; };
+  const val=day.flatMap(m=>legOptions(m)).filter(l=>l.ev>0.03).sort((a,b)=>b.ev-a.ev).slice(0,3);
+  val.forEach(l=>l.why=legWhy(l));
+  if(!props.length) return `<section class="panel"><h3>Proponowane kupony</h3><p class="prose">Brak kursów Betclic na mecze z najbliższych 3 dni (pobieram je ok. 3 dni przed meczem). Wróć później.</p></section>`;
+  const gl=gp?`<p class="note" style="margin:-4px 2px 0">Cel +${dec(goal.profit,0)} zł: ${gp.pr.used}/${goal.coupons} kuponów, wynik ${gp.pr.profit>=0?"+":""}${dec(gp.pr.profit,2)} zł, szansa na cel ${gp.best.pg<0.01?dec(gp.best.pg*100,1)+"%":pct(gp.best.pg)}. <a href="#skutecznosc">Szczegóły</a></p>`
+    :`<p class="note" style="margin:-4px 2px 0">Ustaw cel w <a href="#skutecznosc">Skuteczności</a>, a pierwsza propozycja będzie złożona pod niego.</p>`;
+  return `<div class="hrow"><h2>Proponowane kupony</h2><span class="sub">za ${dec(stake,2)} zł</span></div>${gl}${props.map(card).join("")}
+    ${val.length?`<details class="sec prop"><summary><span>Okazje pojedynczo <span class="sub">${val.length} ${plural(val.length,"zakład","zakłady","zakładów")} z wartością po podatku</span></span><span class="chev"></span></summary><div class="in whyin"><div class="legs">${val.map(l=>legRow(l,`<div class="note">średni zwrot po podatku <b>+${Math.round(l.ev*100)}%</b></div>`)).join("")}</div></div></details>`:""}`;
 }
 function couponHtml(c,idx){
   const k=couponCalc(c), col=k.status==="wygrany"?"var(--good)":k.status==="przegrany"?"var(--bad)":"var(--muted)";
@@ -969,6 +1063,9 @@ function couponHtml(c,idx){
     let t=`<b>${esc(l.home)} – ${esc(l.away)} ${h}:${a}</b>: grałeś ${esc(l.code)}${l.p!=null?`, aplikacja dawała ${pct(l.p)}, czyli w ${Math.round((1-l.p)*10)} na 10 takich meczów ten typ nie wchodzi`:""}.`;
     if(m&&(l.code==="1"||l.code==="2")){ const p=predict(m); t+=h===a?` Padł remis, któremu aplikacja dawała ${pct(p.fin.d)}.`:` Wygrał rywal, któremu aplikacja dawała ${pct(l.code==="1"?p.fin.a:p.fin.h)}.`; }
     why.push(t); });
+  const pairs={}; c.legs.forEach(l=>{ const k=(l.home+"|"+l.away).toLowerCase(); (pairs[k]??=[]).push(l.code); });
+  const dup=Object.entries(pairs).filter(([k,v])=>v.length>1);
+  if(dup.length) why.unshift(`<b style="color:var(--bad)">Ten sam mecz ${dup.length===1?"występuje":"występują"} na kuponie więcej niż raz</b> (${dup.map(([k,v])=>esc(k.replace("|"," – "))+": "+v.map(esc).join(" i ")).join("; ")}). Różne typy na ten sam mecz wykluczają się, więc taki kupon nie może wejść. Jeśli to dwa osobne kupony na jednym zrzucie, dodaj je osobno.`);
   const weakL=c.legs.filter(l=>l.p!=null&&l.p<0.65);
   if(k.P!=null&&weakL.length&&weakL.length<c.legs.length){ const rest=c.legs.filter(l=>!weakL.includes(l)), P2=rest.reduce((x,l)=>x*l.p,1), O2=rest.reduce((x,l)=>x*(l.odds||1),1);
     why.push(`Bez ${weakL.length===1?"zdarzenia":"zdarzeń"} poniżej 65% (${weakL.map(l=>esc(l.home)+" – "+esc(l.away)).join(", ")}) szansa kuponu rosła z ${pct(k.P)} do <b>${pct(P2)}</b>${c.total?`, a kurs spadał z ${dec(c.total,2)} do ${dec(O2,2)}`:""}${rest.every((l,i)=>k.res[c.legs.indexOf(l)]===true)?". Taki kupon by wszedł":""}.`); }
@@ -988,7 +1085,7 @@ function couponLessons(){ // conclusions across all saved coupons
   const avgLegs=coupons.reduce((a,c)=>a+c.legs.length,0)/coupons.length;
   const tips=[];
   const lw=lostBy.filter(k=>k.decider.p!=null&&k.decider.p<0.65).length;
-  if(lw) tips.push(`${lw} z ${lostBy.length} przegranych kuponów popsuło zdarzenie, któremu aplikacja dawała mniej niż 65%. Na AKO bierz typy od 65% (4–5★), a mecze bez wyraźnego faworyta pomijaj.`);
+  if(lw) tips.push(`${lw} z ${lostBy.length} przegranych kuponów popsuło zdarzenie, któremu aplikacja dawała mniej niż 65%. Takie zdarzenie ma sens tylko wtedy, gdy jego kurs jest wyższy, niż wynika z szansy (oznaczenie „Okazja”). Inaczej tylko dokłada ryzyka.`);
   if(avgLegs>=4) tips.push(`Średnio ${dec(avgLegs,1)} zdarzenia na kupon. Każde kolejne mnoży ryzyko: 4 zdarzenia po 75% to razem tylko ${pct(0.75**4)} szans.`);
   if(coupons.some(c=>c.legs.some(l=>l.live))) tips.push(`Część zakładów była zawierana w trakcie meczu. Kurs live uwzględnia aktualny wynik, a typ w aplikacji pokazuje szanse sprzed meczu, więc ich nie porównuj.`);
   if(legs.length&&!legs.some(x=>x.l.p!=null&&x.l.odds&&x.l.p*x.l.odds*taxF()>1.05&&!x.l.live)) tips.push(`Żadne zdarzenie na Twoich kuponach nie miało wartości po podatku. Szukaj meczów z oznaczeniem „Okazja”: tylko takie zakłady opłacają się na dłuższą metę.`);
@@ -998,7 +1095,10 @@ function couponLessons(){ // conclusions across all saved coupons
     <div><b>${rate(strong)}</b><span>trafione zdarzenia z szansą ≥65% (${strong.length})</span></div>
     <div><b>${rate(weak)}</b><span>trafione zdarzenia z szansą &lt;65% (${weak.length})</span></div></div>
     ${tips.length?tips.map(t=>`<p class="prose">${t}</p>`).join(""):`<p class="prose">Na razie za mało kuponów na wnioski. Dodawaj kolejne.</p>`}
-    <h4>Co to zmienia w proponowanych kuponach</h4>${(()=>{ const R=couponRules(); return (R.why.length?R.why:["Na razie nic: za mało rozliczonych zdarzeń. Propozycje działają na ustawieniach startowych (zdarzenia od 65%, najwyżej 3 na kuponie)."]).map(w=>`<p class="prose">${w}</p>`).join(""); })()}</section>`;
+    ${(()=>{ const pf=userProfile(); if(!pf.nP) return "";
+      const one=ks.filter((k,i)=>k.status==="przegrany"&&k.res.filter(r=>r===false).length===1).length;
+      return `<h4>Rachunek Twoich kuponów</h4><p class="prose">Według szans sprzed meczów Twoje ${pf.nP} ${plural(pf.nP,"kupon dawał","kupony dawały","kuponów dawało")} razem średnio <b>${dec(pf.expWins,1)} ${pf.expWins>=1.5&&pf.expWins<4.5?"wygrane":"wygranej"}</b>. Szansa, że wszystkie przegrają, wynosiła <b>${pct(pf.allLost)}</b>. ${pf.allLost>0.4?"Seria bez trafienia to więc nie pech, tylko budowa kuponów: za dużo zdarzeń przy za niskiej szansie każdego z nich.":""}</p>
+        ${one?`<p class="prose">${one} ${plural(one,"kupon przegrał","kupony przegrały","kuponów przegrało")} przez jedno zdarzenie. Mniej zdarzeń z lepszą wyceną daje ten sam kurs przy wyższej szansie: tak składane są propozycje na ekranie Typy.</p>`:""}`; })()}</section>`;
 }
 function draftHtml(){
   const c=cpDraft;
@@ -1059,6 +1159,7 @@ function syncCoupons(){ return syncing||=(async()=>{ try{ // one sync at a time:
       if((await sb.from("coupons").insert(local.map(c=>({data:c})))).error) store.set("coupons",[...local,...store.get("coupons",[])]); }
     const {data,error}=await sb.from("coupons").select("id,data").order("created_at",{ascending:false});
     coupons=error?store.get("coupons",[]):[...store.get("coupons",[]),...data.map(r=>({...r.data,_id:r.id}))];
+    await loadGoal();
   } else coupons=store.get("coupons",[]);
   if(location.hash==="#skutecznosc") renderStats();
   } finally { syncing=null; } })(); }
@@ -1138,7 +1239,7 @@ function renderStats(){
     <div class="note">${Object.entries(by).map(([k,v])=>`${esc(LMAP[k]?.name||k)}: ${v.ok}/${v.n}`).join(" · ")}. Przy kilkunastu meczach to głównie przypadek; wiarygodny obraz daje dopiero ok. 200 meczów.</div></section>
     ${calibHtml()}${playedHtml(rows)}`;
   }
-  $("#view").innerHTML=`<h2>Skuteczność</h2>${cp}${stats}`;
+  $("#view").innerHTML=`<h2>Skuteczność</h2>${goalHtml()}${cp}${stats}`;
   $("#cp-file").onchange=e=>{ const f=[...e.target.files]; if(f.length) readCoupon(f); };
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(confirm("Usunąć ten kupon?")){ await deleteCoupon(+b.dataset.del); renderStats(); } });
   const si=$("#sb-in"), so=$("#sb-out");
@@ -1146,6 +1247,7 @@ function renderStats(){
   if(sb&&!user) renderGoogleButton();
   if(so) so.onclick=async()=>{ window.google?.accounts?.id?.disableAutoSelect(); await sb.auth.signOut(); user=null; await syncCoupons(); renderStats(); };
   if(cpDraft) bindDraft();
+  bindGoal();
 }
 function renderSettings(){
   $("#view").innerHTML=`<h2>Ustawienia</h2>
@@ -1218,7 +1320,7 @@ async function loadFiles(){
   }catch(e){ return false; }
 }
 /* new version and fresh data when the home-screen app comes back to the front (iPhone keeps the old page in memory) */
-const BUILD="20261122145810"; // replaced with the publish time; version.txt next to the page holds the newest one
+const BUILD="20261130160828"; // replaced with the publish time; version.txt next to the page holds the newest one
 let lastLoad=Date.now();
 async function checkVersion(){
   if(BUILD.startsWith("__")) return;
