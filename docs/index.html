@@ -1066,12 +1066,14 @@ function couponHtml(c,idx){
   const pairs={}; c.legs.forEach(l=>{ const k=(l.home+"|"+l.away).toLowerCase(); (pairs[k]??=[]).push(l.code); });
   const dup=Object.entries(pairs).filter(([k,v])=>v.length>1);
   if(dup.length) why.unshift(`<b style="color:var(--bad)">Ten sam mecz ${dup.length===1?"występuje":"występują"} na kuponie więcej niż raz</b> (${dup.map(([k,v])=>esc(k.replace("|"," – "))+": "+v.map(esc).join(" i ")).join("; ")}). Różne typy na ten sam mecz wykluczają się, więc taki kupon nie może wejść. Jeśli to dwa osobne kupony na jednym zrzucie, dodaj je osobno.`);
+  const mm=oddsMismatch(c);
+  if(mm&&!dup.length) why.unshift(`<b style="color:var(--value)">Kurs łączny ${dec(c.total,2)} nie zgadza się ze zdarzeniami</b> (razem ${dec(mm.prod,2)})${mm.i!=null?`: pasują do niego tylko zdarzenia ${mm.i+1}–${mm.j+1}, reszta to chyba inny kupon`:""}. Usuń kupon i dodaj zrzuty osobno.`);
   const weakL=c.legs.filter(l=>l.p!=null&&l.p<0.65);
   if(k.P!=null&&weakL.length&&weakL.length<c.legs.length){ const rest=c.legs.filter(l=>!weakL.includes(l)), P2=rest.reduce((x,l)=>x*l.p,1), O2=rest.reduce((x,l)=>x*(l.odds||1),1);
     why.push(`Bez ${weakL.length===1?"zdarzenia":"zdarzeń"} poniżej 65% (${weakL.map(l=>esc(l.home)+" – "+esc(l.away)).join(", ")}) szansa kuponu rosła z ${pct(k.P)} do <b>${pct(P2)}</b>${c.total?`, a kurs spadał z ${dec(c.total,2)} do ${dec(O2,2)}`:""}${rest.every((l,i)=>k.res[c.legs.indexOf(l)]===true)?". Taki kupon by wszedł":""}.`); }
   const head=[new Date(c.date||c.added||Date.now()).toLocaleDateString("pl-PL",{day:"numeric",month:"short"}), c.stake?`${dec(c.stake,2)} zł`:"", c.total?`kurs ${dec(c.total,2)}`:""].filter(Boolean).join(" · ");
   return `<details class="sec"><summary><span><b>${esc(c.type||(c.legs.length>1?`AKO (${c.legs.length})`:"SOLO"))}</b> · ${head}
-    <b style="color:${col}"> · ${esc(k.status)}</b></span><span class="chev" aria-hidden="true">▾</span></summary>
+    <b style="color:${col}"> · ${esc(k.status)}</b></span><span class="chev" aria-hidden="true"></span></summary>
     <div style="display:flex;flex-direction:column;gap:10px;padding-top:8px"><div class="scroll"><table><tr><th style="text-align:left">Zdarzenie</th><th>Typ</th><th>Kurs</th><th></th></tr>${legs}</table></div>
     ${why.map(w=>`<p class="prose">${w}</p>`).join("")}<button class="btn2" data-del="${idx}">Usuń kupon</button></div></details>`;
 }
@@ -1100,6 +1102,13 @@ function couponLessons(){ // conclusions across all saved coupons
       return `<h4>Rachunek Twoich kuponów</h4><p class="prose">Według szans sprzed meczów Twoje ${pf.nP} ${plural(pf.nP,"kupon dawał","kupony dawały","kuponów dawało")} razem średnio <b>${dec(pf.expWins,1)} ${pf.expWins>=1.5&&pf.expWins<4.5?"wygrane":"wygranej"}</b>. Szansa, że wszystkie przegrają, wynosiła <b>${pct(pf.allLost)}</b>. ${pf.allLost>0.4?"Seria bez trafienia to więc nie pech, tylko budowa kuponów: za dużo zdarzeń przy za niskiej szansie każdego z nich.":""}</p>
         ${one?`<p class="prose">${one} ${plural(one,"kupon przegrał","kupony przegrały","kuponów przegrało")} przez jedno zdarzenie. Mniej zdarzeń z lepszą wyceną daje ten sam kurs przy wyższej szansie: tak składane są propozycje na ekranie Typy.</p>`:""}`; })()}</section>`;
 }
+// two screenshots of different coupons read as one: the total odds then match only a block of the legs
+function oddsMismatch(c){ if(!c.total||!c.legs.length||!c.legs.every(l=>l.odds)) return null;
+  const prod=c.legs.reduce((a,l)=>a*l.odds,1); if(Math.abs(prod/c.total-1)<0.03) return null;
+  let best=null; // odds are exact to 2 decimals, so the real block matches the total to ~0.1%; take the closest one
+  for(let i=0;i<c.legs.length;i++){ let p=1; for(let j=i;j<c.legs.length;j++){ p*=c.legs[j].odds; const e=Math.abs(p/c.total-1);
+    if(e<0.005&&(!best||e<best.e-1e-6||(Math.abs(e-best.e)<1e-6&&(i===0||j===c.legs.length-1)))) best={prod,i,j,e}; if(p>c.total*1.2) break; } }
+  return best||{prod}; }
 function draftHtml(){
   const c=cpDraft;
   if(!c.legs.length) return `<div class="notice"><b>Nie udało się odczytać zdarzeń.</b> Zrób zrzut całego kuponu z widocznymi nazwami drużyn i kursami. Długi kupon możesz dodać w kilku zrzutach naraz.</div>`;
@@ -1110,6 +1119,9 @@ function draftHtml(){
     <td><select data-cp="${i}" aria-label="Typ: ${esc(l.home)} – ${esc(l.away)}">${opt(l.code)}</select></td>
     <td><input data-co="${i}" inputmode="decimal" value="${l.odds?dec(l.odds,2):""}" aria-label="Kurs" style="width:64px;text-align:center"></td></tr>`).join("")}</table></div>
   <div class="note">Stawka ${c.stake?dec(c.stake,2)+" zł":"—"} · kurs łączny ${c.total?dec(c.total,2):"—"} · ${esc(couponCalc(c).status)}</div>
+  ${(()=>{ const blk=oddsMismatch(c); if(!blk) return "";
+    return `<div class="notice"><b>Kurs łączny ${dec(c.total,2)} nie zgadza się ze zdarzeniami</b> (ich kursy dają razem ${dec(blk.prod,2)}). ${blk.i!=null?`Do kursu ${dec(c.total,2)} pasują dokładnie zdarzenia ${blk.i+1}–${blk.j+1}, więc pozostałe to chyba inny kupon ze zrzutu. Dodaj go osobno.
+      <div style="margin-top:8px"><button class="btn2" id="cp-trim" data-i="${blk.i}" data-j="${blk.j}">Zostaw tylko zdarzenia ${blk.i+1}–${blk.j+1}</button></div>`:"Sprawdź kursy albo czy na zrzucie nie ma dwóch kuponów."}</div>`; })()}
   <div style="display:flex;gap:8px"><button class="btn2" id="cp-save" style="background:var(--pick);color:var(--on)">Zapisz kupon</button><button class="btn2" id="cp-cancel">Anuluj</button></div>`;
 }
 async function prepImage(file){ // coloured text (orange boosted odds, red/green picks) -> black, yellow total-odds badge -> white
@@ -1133,6 +1145,7 @@ async function readCoupon(files){
 function bindDraft(){
   document.querySelectorAll("[data-cp]").forEach(e=>e.onchange=()=>{ const l=cpDraft.legs[+e.dataset.cp]; l.code=e.value; enrichLeg(l,cpDraft.date); });
   document.querySelectorAll("[data-co]").forEach(e=>e.onchange=()=>{ const l=cpDraft.legs[+e.dataset.co]; l.odds=num(e.value)||null; enrichLeg(l,cpDraft.date); });
+  const tr=$("#cp-trim"); if(tr) tr.onclick=()=>{ cpDraft.legs=cpDraft.legs.slice(+tr.dataset.i,+tr.dataset.j+1); $("#cp-out").innerHTML=draftHtml(); bindDraft(); };
   const sv=$("#cp-save"), cn=$("#cp-cancel");
   if(sv) sv.onclick=async()=>{ const miss=cpDraft.legs.filter(l=>!l.code);
     if(miss.length){ alert("Wybierz typ (1, X, 2…) dla: "+miss.map(l=>l.home+" – "+l.away).join(", ")); return; }
@@ -1320,7 +1333,7 @@ async function loadFiles(){
   }catch(e){ return false; }
 }
 /* new version and fresh data when the home-screen app comes back to the front (iPhone keeps the old page in memory) */
-const BUILD="20261130160828"; // replaced with the publish time; version.txt next to the page holds the newest one
+const BUILD="20261130161153"; // replaced with the publish time; version.txt next to the page holds the newest one
 let lastLoad=Date.now();
 async function checkVersion(){
   if(BUILD.startsWith("__")) return;
