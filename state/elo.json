@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-01T16:11:29Z",
+ "updatedAt": "2026-12-02T16:11:37Z",
  "source": "https://www.eloratings.net/World.tsv",
  "namesSource": "https://www.eloratings.net/en.teams.tsv",
- "sourceLastModified": "2026-11-26T21:08:01Z",
+ "sourceLastModified": "2026-12-01T22:49:30Z",
  "count": 244,
  "teams": {
   "Spain": {
@@ -251,17 +251,17 @@
    "rank": 41,
    "pl": "Egipt"
   },
-  "Northern Ireland": {
-   "code": "EI",
-   "rating": 1699,
-   "rank": 42,
-   "pl": "Irlandia Północna"
-  },
   "Nigeria": {
    "code": "NG",
    "rating": 1699,
    "rank": 42,
    "pl": "Nigeria"
+  },
+  "Northern Ireland": {
+   "code": "EI",
+   "rating": 1698,
+   "rank": 43,
+   "pl": "Irlandia Północna"
   },
   "Peru": {
    "code": "PE",
@@ -445,7 +445,7 @@
   },
   "Iraq": {
    "code": "IQ",
-   "rating": 1539,
+   "rating": 1538,
    "rank": 74,
    "pl": "Irak"
   },
@@ -457,7 +457,7 @@
   },
   "Montenegro": {
    "code": "ME",
-   "rating": 1525,
+   "rating": 1526,
    "rank": 76,
    "pl": "Czarnogóra"
   },
@@ -685,7 +685,7 @@
   },
   "China": {
    "code": "CN",
-   "rating": 1354,
+   "rating": 1355,
    "rank": 114,
    "pl": "Chiny"
   },
@@ -1021,7 +1021,7 @@
   },
   "Saint Lucia": {
    "code": "LC",
-   "rating": 1127,
+   "rating": 1126,
    "rank": 170,
    "pl": "Saint Lucia"
   },
@@ -1105,7 +1105,7 @@
   },
   "Grenada": {
    "code": "GD",
-   "rating": 1010,
+   "rating": 1011,
    "rank": 184,
    "pl": "Grenada"
   },
