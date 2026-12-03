@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-02T16:11:37Z",
+ "updatedAt": "2026-12-03T16:11:40Z",
  "source": "https://www.eloratings.net/World.tsv",
  "namesSource": "https://www.eloratings.net/en.teams.tsv",
- "sourceLastModified": "2026-12-01T22:49:30Z",
+ "sourceLastModified": "2026-12-02T23:56:34Z",
  "count": 244,
  "teams": {
   "Spain": {
@@ -169,7 +169,7 @@
   },
   "Australia": {
    "code": "AU",
-   "rating": 1772,
+   "rating": 1773,
    "rank": 28,
    "pl": "Australia"
   },
@@ -445,7 +445,7 @@
   },
   "Iraq": {
    "code": "IQ",
-   "rating": 1538,
+   "rating": 1539,
    "rank": 74,
    "pl": "Irak"
   },
@@ -685,7 +685,7 @@
   },
   "China": {
    "code": "CN",
-   "rating": 1355,
+   "rating": 1354,
    "rank": 114,
    "pl": "Chiny"
   },
@@ -949,7 +949,7 @@
   },
   "Saint Vincent and the Grenadines": {
    "code": "VC",
-   "rating": 1197,
+   "rating": 1196,
    "rank": 158,
    "pl": "Saint Vincent i Grenadyny"
   },
@@ -1021,7 +1021,7 @@
   },
   "Saint Lucia": {
    "code": "LC",
-   "rating": 1126,
+   "rating": 1127,
    "rank": 170,
    "pl": "Saint Lucia"
   },
@@ -1105,7 +1105,7 @@
   },
   "Grenada": {
    "code": "GD",
-   "rating": 1011,
+   "rating": 1010,
    "rank": 184,
    "pl": "Grenada"
   },
@@ -1163,17 +1163,17 @@
    "rank": 193,
    "pl": "Sint Maarten"
   },
+  "Pakistan": {
+   "code": "PK",
+   "rating": 945,
+   "rank": 194,
+   "pl": "Pakistan"
+  },
   "Greenland": {
    "code": "GL",
    "rating": 945,
    "rank": 194,
    "pl": "Grenlandia"
-  },
-  "Pakistan": {
-   "code": "PK",
-   "rating": 944,
-   "rank": 195,
-   "pl": "Pakistan"
   },
   "Djibouti": {
    "code": "DJ",
@@ -1465,7 +1465,7 @@
   },
   "Eastern Samoa": {
    "code": "AS",
-   "rating": 370,
+   "rating": 369,
    "rank": 244,
    "pl": "Samoa Amerykańskie"
   }
