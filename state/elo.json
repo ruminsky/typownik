@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-03T16:11:40Z",
+ "updatedAt": "2026-12-04T17:26:45Z",
  "source": "https://www.eloratings.net/World.tsv",
  "namesSource": "https://www.eloratings.net/en.teams.tsv",
- "sourceLastModified": "2026-12-02T23:56:34Z",
+ "sourceLastModified": "2026-12-03T18:33:38Z",
  "count": 244,
  "teams": {
   "Spain": {
@@ -385,7 +385,7 @@
   },
   "South Africa": {
    "code": "ZA",
-   "rating": 1593,
+   "rating": 1592,
    "rank": 64,
    "pl": "RPA"
   },
@@ -581,6 +581,12 @@
    "rank": 96,
    "pl": "Uganda"
   },
+  "Faroe Islands": {
+   "code": "FO",
+   "rating": 1423,
+   "rank": 97,
+   "pl": "Wyspy Owcze"
+  },
   "Kurdistan": {
    "code": "KD",
    "rating": 1423,
@@ -590,14 +596,8 @@
   "Togo": {
    "code": "TG",
    "rating": 1422,
-   "rank": 98,
+   "rank": 99,
    "pl": "Togo"
-  },
-  "Faroe Islands": {
-   "code": "FO",
-   "rating": 1422,
-   "rank": 98,
-   "pl": "Wyspy Owcze"
   },
   "Zimbabwe": {
    "code": "ZW",
@@ -685,7 +685,7 @@
   },
   "China": {
    "code": "CN",
-   "rating": 1354,
+   "rating": 1355,
    "rank": 114,
    "pl": "Chiny"
   },
@@ -1259,17 +1259,17 @@
    "rank": 209,
    "pl": "Archipelag Czagos"
   },
+  "Maldives": {
+   "code": "MV",
+   "rating": 766,
+   "rank": 210,
+   "pl": "Malediwy"
+  },
   "Cayman Islands": {
    "code": "KY",
    "rating": 765,
-   "rank": 210,
+   "rank": 211,
    "pl": "Kajmany"
-  },
-  "Maldives": {
-   "code": "MV",
-   "rating": 765,
-   "rank": 210,
-   "pl": "Malediwy"
   },
   "Tuvalu": {
    "code": "TV",
@@ -1309,7 +1309,7 @@
   },
   "East Timor": {
    "code": "TL",
-   "rating": 713,
+   "rating": 714,
    "rank": 218,
    "pl": "Timor Wschodni"
   },
@@ -1363,7 +1363,7 @@
   },
   "Cook Islands": {
    "code": "CK",
-   "rating": 647,
+   "rating": 646,
    "rank": 227,
    "pl": "Wyspy Cooka"
   },
@@ -1411,7 +1411,7 @@
   },
   "FS Micronesia": {
    "code": "FM",
-   "rating": 564,
+   "rating": 563,
    "rank": 235,
    "pl": "Mikronezja"
   },
@@ -1435,7 +1435,7 @@
   },
   "Tonga": {
    "code": "TO",
-   "rating": 520,
+   "rating": 519,
    "rank": 239,
    "pl": "Tonga"
   },
