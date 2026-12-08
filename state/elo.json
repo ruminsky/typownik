@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-07T19:11:28Z",
+ "updatedAt": "2026-12-08T23:29:45Z",
  "source": "https://www.eloratings.net/World.tsv",
  "namesSource": "https://www.eloratings.net/en.teams.tsv",
- "sourceLastModified": "2026-12-04T18:43:54Z",
+ "sourceLastModified": "2026-12-07T23:22:54Z",
  "count": 244,
  "teams": {
   "Spain": {
@@ -251,17 +251,17 @@
    "rank": 41,
    "pl": "Egipt"
   },
+  "Northern Ireland": {
+   "code": "EI",
+   "rating": 1699,
+   "rank": 42,
+   "pl": "Irlandia Północna"
+  },
   "Nigeria": {
    "code": "NG",
    "rating": 1699,
    "rank": 42,
    "pl": "Nigeria"
-  },
-  "Northern Ireland": {
-   "code": "EI",
-   "rating": 1698,
-   "rank": 43,
-   "pl": "Irlandia Północna"
   },
   "Peru": {
    "code": "PE",
@@ -685,7 +685,7 @@
   },
   "China": {
    "code": "CN",
-   "rating": 1355,
+   "rating": 1354,
    "rank": 114,
    "pl": "Chiny"
   },
