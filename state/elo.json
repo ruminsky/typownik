@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-08T23:29:45Z",
+ "updatedAt": "2026-12-09T23:43:07Z",
  "source": "https://www.eloratings.net/World.tsv",
  "namesSource": "https://www.eloratings.net/en.teams.tsv",
- "sourceLastModified": "2026-12-07T23:22:54Z",
+ "sourceLastModified": "2026-12-09T22:56:55Z",
  "count": 244,
  "teams": {
   "Spain": {
@@ -169,7 +169,7 @@
   },
   "Australia": {
    "code": "AU",
-   "rating": 1773,
+   "rating": 1772,
    "rank": 28,
    "pl": "Australia"
   },
@@ -343,7 +343,7 @@
   },
   "Uzbekistan": {
    "code": "UZ",
-   "rating": 1646,
+   "rating": 1645,
    "rank": 57,
    "pl": "Uzbekistan"
   },
@@ -385,7 +385,7 @@
   },
   "South Africa": {
    "code": "ZA",
-   "rating": 1592,
+   "rating": 1593,
    "rank": 64,
    "pl": "RPA"
   },
@@ -493,8 +493,8 @@
   },
   "Guatemala": {
    "code": "GT",
-   "rating": 1501,
-   "rank": 82,
+   "rating": 1502,
+   "rank": 81,
    "pl": "Gwatemala"
   },
   "Palestine": {
@@ -613,7 +613,7 @@
   },
   "Gabon": {
    "code": "GA",
-   "rating": 1397,
+   "rating": 1396,
    "rank": 102,
    "pl": "Gabon"
   },
@@ -991,7 +991,7 @@
   },
   "Tahiti": {
    "code": "TI",
-   "rating": 1152,
+   "rating": 1151,
    "rank": 165,
    "pl": "Tahiti"
   },
@@ -1321,7 +1321,7 @@
   },
   "Wallis and Futuna": {
    "code": "WF",
-   "rating": 699,
+   "rating": 700,
    "rank": 220,
    "pl": "Wallis i Futuna"
   },
@@ -1411,7 +1411,7 @@
   },
   "FS Micronesia": {
    "code": "FM",
-   "rating": 563,
+   "rating": 564,
    "rank": 235,
    "pl": "Mikronezja"
   },
