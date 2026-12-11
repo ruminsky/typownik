@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-09T23:43:07Z",
+ "updatedAt": "2026-12-11T02:00:57Z",
  "source": "https://www.eloratings.net/World.tsv",
  "namesSource": "https://www.eloratings.net/en.teams.tsv",
- "sourceLastModified": "2026-12-09T22:56:55Z",
+ "sourceLastModified": "2026-12-10T10:34:38Z",
  "count": 244,
  "teams": {
   "Spain": {
@@ -251,23 +251,23 @@
    "rank": 41,
    "pl": "Egipt"
   },
-  "Northern Ireland": {
-   "code": "EI",
-   "rating": 1699,
+  "Peru": {
+   "code": "PE",
+   "rating": 1701,
    "rank": 42,
-   "pl": "Irlandia Północna"
+   "pl": "Peru"
   },
   "Nigeria": {
    "code": "NG",
    "rating": 1699,
-   "rank": 42,
+   "rank": 43,
    "pl": "Nigeria"
   },
-  "Peru": {
-   "code": "PE",
-   "rating": 1689,
+  "Northern Ireland": {
+   "code": "EI",
+   "rating": 1698,
    "rank": 44,
-   "pl": "Peru"
+   "pl": "Irlandia Północna"
   },
   "Algeria": {
    "code": "DZ",
@@ -305,35 +305,35 @@
    "rank": 49,
    "pl": "Walia"
   },
-  "Panama": {
-   "code": "PA",
-   "rating": 1661,
-   "rank": 51,
-   "pl": "Panama"
-  },
   "Serbia": {
    "code": "RS",
    "rating": 1653,
-   "rank": 52,
+   "rank": 51,
    "pl": "Serbia"
   },
   "Slovakia": {
    "code": "SK",
    "rating": 1652,
-   "rank": 53,
+   "rank": 52,
    "pl": "Słowacja"
   },
   "Mali": {
    "code": "ML",
    "rating": 1652,
-   "rank": 53,
+   "rank": 52,
    "pl": "Mali"
   },
   "Albania": {
    "code": "AL",
    "rating": 1650,
-   "rank": 55,
+   "rank": 54,
    "pl": "Albania"
+  },
+  "Panama": {
+   "code": "PA",
+   "rating": 1649,
+   "rank": 55,
+   "pl": "Panama"
   },
   "Czechia": {
    "code": "CZ",
@@ -1375,7 +1375,7 @@
   },
   "Bhutan": {
    "code": "BT",
-   "rating": 629,
+   "rating": 630,
    "rank": 229,
    "pl": "Bhutan"
   },
