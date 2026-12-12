@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-11T02:00:57Z",
+ "updatedAt": "2026-12-12T03:11:42Z",
  "source": "https://www.eloratings.net/World.tsv",
  "namesSource": "https://www.eloratings.net/en.teams.tsv",
- "sourceLastModified": "2026-12-10T10:34:38Z",
+ "sourceLastModified": "2026-12-11T23:24:19Z",
  "count": 244,
  "teams": {
   "Spain": {
@@ -73,7 +73,7 @@
   },
   "Norway": {
    "code": "NO",
-   "rating": 1935,
+   "rating": 1934,
    "rank": 12,
    "pl": "Norwegia"
   },
@@ -127,7 +127,7 @@
   },
   "Mexico": {
    "code": "MX",
-   "rating": 1841,
+   "rating": 1842,
    "rank": 21,
    "pl": "Meksyk"
   },
@@ -145,7 +145,7 @@
   },
   "United States": {
    "code": "US",
-   "rating": 1810,
+   "rating": 1811,
    "rank": 24,
    "pl": "USA"
   },
@@ -169,7 +169,7 @@
   },
   "Australia": {
    "code": "AU",
-   "rating": 1772,
+   "rating": 1773,
    "rank": 28,
    "pl": "Australia"
   },
@@ -325,7 +325,7 @@
   },
   "Albania": {
    "code": "AL",
-   "rating": 1650,
+   "rating": 1651,
    "rank": 54,
    "pl": "Albania"
   },
@@ -415,7 +415,7 @@
   },
   "Angola": {
    "code": "AO",
-   "rating": 1567,
+   "rating": 1568,
    "rank": 69,
    "pl": "Angola"
   },
@@ -457,7 +457,7 @@
   },
   "Montenegro": {
    "code": "ME",
-   "rating": 1526,
+   "rating": 1525,
    "rank": 76,
    "pl": "Czarnogóra"
   },
@@ -553,7 +553,7 @@
   },
   "Oman": {
    "code": "OM",
-   "rating": 1447,
+   "rating": 1448,
    "rank": 92,
    "pl": "Oman"
   },
@@ -565,7 +565,7 @@
   },
   "Northern Cyprus": {
    "code": "NS",
-   "rating": 1442,
+   "rating": 1443,
    "rank": 94,
    "pl": "Cypr Północny"
   },
@@ -613,7 +613,7 @@
   },
   "Gabon": {
    "code": "GA",
-   "rating": 1396,
+   "rating": 1397,
    "rank": 102,
    "pl": "Gabon"
   },
@@ -793,7 +793,7 @@
   },
   "Sierra Leone": {
    "code": "SL",
-   "rating": 1319,
+   "rating": 1318,
    "rank": 132,
    "pl": "Sierra Leone"
   },
@@ -823,8 +823,8 @@
   },
   "Burundi": {
    "code": "BI",
-   "rating": 1301,
-   "rank": 136,
+   "rating": 1300,
+   "rank": 137,
    "pl": "Burundi"
   },
   "Moldova": {
@@ -863,17 +863,17 @@
    "rank": 143,
    "pl": "Martynika"
   },
-  "Lithuania": {
-   "code": "LT",
-   "rating": 1282,
-   "rank": 144,
-   "pl": "Litwa"
-  },
   "French Guiana": {
    "code": "GF",
    "rating": 1282,
    "rank": 144,
    "pl": "Gujana Francuska"
+  },
+  "Lithuania": {
+   "code": "LT",
+   "rating": 1281,
+   "rank": 145,
+   "pl": "Litwa"
   },
   "Ethiopia": {
    "code": "ET",
@@ -919,7 +919,7 @@
   },
   "Mayotte": {
    "code": "YT",
-   "rating": 1217,
+   "rating": 1216,
    "rank": 153,
    "pl": "Majotta"
   },
@@ -967,8 +967,8 @@
   },
   "Central African Republic": {
    "code": "CF",
-   "rating": 1186,
-   "rank": 160,
+   "rating": 1185,
+   "rank": 161,
    "pl": "Republika Środkowoafrykańska"
   },
   "Puerto Rico": {
@@ -1021,7 +1021,7 @@
   },
   "Saint Lucia": {
    "code": "LC",
-   "rating": 1127,
+   "rating": 1126,
    "rank": 170,
    "pl": "Saint Lucia"
   },
@@ -1289,22 +1289,22 @@
    "rank": 214,
    "pl": "Samoa"
   },
-  "Mongolia": {
-   "code": "MN",
-   "rating": 726,
-   "rank": 215,
-   "pl": "Mongolia"
-  },
   "Laos": {
    "code": "LA",
    "rating": 725,
-   "rank": 216,
+   "rank": 215,
    "pl": "Laos"
+  },
+  "Mongolia": {
+   "code": "MN",
+   "rating": 725,
+   "rank": 215,
+   "pl": "Mongolia"
   },
   "Saint Barthelemy": {
    "code": "BL",
    "rating": 725,
-   "rank": 216,
+   "rank": 215,
    "pl": "Saint-Barthélemy"
   },
   "East Timor": {
@@ -1327,7 +1327,7 @@
   },
   "US Virgin Islands": {
    "code": "VI",
-   "rating": 694,
+   "rating": 695,
    "rank": 221,
    "pl": "Wyspy Dziewicze Stanów Zjednoczonych"
   },
