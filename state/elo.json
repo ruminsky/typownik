@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-13T04:19:32Z",
+ "updatedAt": "2026-12-14T06:46:09Z",
  "source": "https://www.eloratings.net/World.tsv",
  "namesSource": "https://www.eloratings.net/en.teams.tsv",
- "sourceLastModified": "2026-12-13T00:09:07Z",
+ "sourceLastModified": "2026-12-13T22:40:41Z",
  "count": 244,
  "teams": {
   "Spain": {
@@ -137,17 +137,17 @@
    "rank": 22,
    "pl": "Austria"
   },
+  "United States": {
+   "code": "US",
+   "rating": 1816,
+   "rank": 23,
+   "pl": "USA"
+  },
   "Senegal": {
    "code": "SN",
    "rating": 1812,
-   "rank": 23,
-   "pl": "Senegal"
-  },
-  "United States": {
-   "code": "US",
-   "rating": 1811,
    "rank": 24,
-   "pl": "USA"
+   "pl": "Senegal"
   },
   "Greece": {
    "code": "GR",
@@ -407,23 +407,23 @@
    "rank": 67,
    "pl": "Zjednoczone Emiraty Arabskie"
   },
-  "Jamaica": {
-   "code": "JM",
-   "rating": 1570,
-   "rank": 68,
-   "pl": "Jamajka"
-  },
   "Angola": {
    "code": "AO",
    "rating": 1568,
-   "rank": 69,
+   "rank": 68,
    "pl": "Angola"
   },
   "Romania": {
    "code": "RO",
    "rating": 1566,
-   "rank": 70,
+   "rank": 69,
    "pl": "Rumunia"
+  },
+  "Jamaica": {
+   "code": "JM",
+   "rating": 1565,
+   "rank": 70,
+   "pl": "Jamajka"
   },
   "New Zealand": {
    "code": "NZ",
