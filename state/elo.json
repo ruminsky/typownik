@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-23T21:33:44Z",
+ "updatedAt": "2026-12-25T03:11:30Z",
  "source": "https://www.eloratings.net/World.tsv",
  "namesSource": "https://www.eloratings.net/en.teams.tsv",
- "sourceLastModified": "2026-12-23T10:49:25Z",
+ "sourceLastModified": "2026-12-24T22:07:02Z",
  "count": 244,
  "teams": {
   "Spain": {
@@ -493,8 +493,8 @@
   },
   "Guatemala": {
    "code": "GT",
-   "rating": 1502,
-   "rank": 81,
+   "rating": 1501,
+   "rank": 82,
    "pl": "Gwatemala"
   },
   "Palestine": {
@@ -581,12 +581,6 @@
    "rank": 96,
    "pl": "Uganda"
   },
-  "Faroe Islands": {
-   "code": "FO",
-   "rating": 1423,
-   "rank": 97,
-   "pl": "Wyspy Owcze"
-  },
   "Kurdistan": {
    "code": "KD",
    "rating": 1423,
@@ -596,8 +590,14 @@
   "Togo": {
    "code": "TG",
    "rating": 1422,
-   "rank": 99,
+   "rank": 98,
    "pl": "Togo"
+  },
+  "Faroe Islands": {
+   "code": "FO",
+   "rating": 1422,
+   "rank": 98,
+   "pl": "Wyspy Owcze"
   },
   "Zimbabwe": {
    "code": "ZW",
@@ -613,7 +613,7 @@
   },
   "Gabon": {
    "code": "GA",
-   "rating": 1397,
+   "rating": 1396,
    "rank": 102,
    "pl": "Gabon"
   },
@@ -919,7 +919,7 @@
   },
   "Mayotte": {
    "code": "YT",
-   "rating": 1216,
+   "rating": 1217,
    "rank": 153,
    "pl": "Majotta"
   },
@@ -1231,7 +1231,7 @@
   },
   "Bonaire": {
    "code": "BQ",
-   "rating": 841,
+   "rating": 842,
    "rank": 205,
    "pl": "Bonaire"
   },
