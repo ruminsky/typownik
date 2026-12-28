@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-27T08:11:31Z",
+ "updatedAt": "2026-12-28T09:55:44Z",
  "source": "https://www.eloratings.net/World.tsv",
  "namesSource": "https://www.eloratings.net/en.teams.tsv",
- "sourceLastModified": "2026-12-25T10:47:23Z",
+ "sourceLastModified": "2026-12-28T08:54:35Z",
  "count": 244,
  "teams": {
   "Spain": {
@@ -457,7 +457,7 @@
   },
   "Montenegro": {
    "code": "ME",
-   "rating": 1525,
+   "rating": 1526,
    "rank": 76,
    "pl": "Czarnogóra"
   },
@@ -793,7 +793,7 @@
   },
   "Sierra Leone": {
    "code": "SL",
-   "rating": 1318,
+   "rating": 1319,
    "rank": 132,
    "pl": "Sierra Leone"
   },
@@ -919,7 +919,7 @@
   },
   "Mayotte": {
    "code": "YT",
-   "rating": 1217,
+   "rating": 1216,
    "rank": 153,
    "pl": "Majotta"
   },
@@ -1231,7 +1231,7 @@
   },
   "Bonaire": {
    "code": "BQ",
-   "rating": 842,
+   "rating": 841,
    "rank": 205,
    "pl": "Bonaire"
   },
@@ -1411,7 +1411,7 @@
   },
   "FS Micronesia": {
    "code": "FM",
-   "rating": 564,
+   "rating": 563,
    "rank": 235,
    "pl": "Mikronezja"
   },
